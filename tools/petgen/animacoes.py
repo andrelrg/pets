@@ -125,6 +125,48 @@ def feliz(pet: Pet) -> list[Pose]:
     return seq
 
 
+def carinho(pet: Pet) -> list[Pose]:
+    """Abaixa a cabeça para receber carinho: orelhas para trás, olhos fechados de
+    felicidade, cabeça esfregando na mão e rabo abanando; depois ergue a cabeça feliz.
+
+    Poses longas e bem diferentes entre si: também precisa ser legível trocando
+    um quadro por segundo (mostrador da pulseira). Carinhosos soltam corações e
+    língua; desconfiados conferem a mão de canto antes de se entregar; calmos
+    seguram cada pose por mais tempo.
+    """
+    p = pet.personalidade
+    energia = p.get("energia", 0.5)
+    desconfianca = p.get("desconfianca", 0.3)
+    carinhoso = p.get("carinho", 0.5) >= 0.7
+    olhos = _base_olhos(pet)
+    passo = _ms(_lerp(560, 400, energia))
+    # Orelhas coladas para trás: quadro próprio se o template tiver, senão "baixa".
+    orelha = "para_tras" if "para_tras" in pet.partes["orelha_esq"].quadros else "baixa"
+    o = {"orelha_esq": orelha, "orelha_dir": orelha}
+    baixa = 5  # cabeça abaixada (px)
+
+    seq: list[Pose] = []
+    if desconfianca >= 0.6:
+        seq += [Pose(olhos="desconfiado", olhar=(1, -1), rabo="a", duracao=_ms(passo * 1.4))]   # que mão é essa?
+    seq += [
+        Pose(olhos=olhos, olhar=(0, -1), rabo="a", duracao=passo),
+        Pose(olhos="meio", olhar=(0, 1), dy_cabeca=baixa // 2, rabo="a", duracao=passo, **o),
+        Pose(olhos="fechado", dy_cabeca=baixa, rabo="b", duracao=passo, **o),
+    ]
+    # Esfregando a cabeça na mão, de um lado para o outro.
+    coracoes = ("coracao_sobe1", "coracao_sobe2", "coracao_sobe3", None)
+    for i in range(4):
+        seq.append(Pose(olhos="feliz", dy_cabeca=baixa - (i % 2), dx_cabeca=(-1, 1)[i % 2], rabo="ab"[i % 2],
+                        boca="lingua" if carinhoso and i >= 2 else None,
+                        simbolo=coracoes[i] if carinhoso else None, duracao=passo, **o))
+    seq += [
+        Pose(olhos="feliz", dy_cabeca=baixa // 2, rabo="a", duracao=_ms(passo * 0.8)),
+        Pose(olhos="feliz", boca="lingua" if carinhoso else "aberta", rabo="b",
+             simbolo="coracao" if carinhoso else None, duracao=_ms(passo * 1.6)),
+    ]
+    return seq
+
+
 def pensando(pet: Pet) -> list[Pose]:
     """Olhando para cima com "..." — usado enquanto há tarefa em andamento."""
     p = pet.personalidade
@@ -310,6 +352,8 @@ def animacoes_do_pet(pet: Pet) -> dict[str, list[Pose]]:
         if estilo:
             for sufixo, poses in estilo(pet, extra).items():
                 todas[f"extra_{extra['id']}{sufixo}"] = poses
+    # Por último, para não mudar a posição dos quadros que já existiam na spritesheet.
+    todas["carinho"] = carinho(pet)
     return todas
 
 
