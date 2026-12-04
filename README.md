@@ -36,7 +36,8 @@ Saídas em `build/`:
 
 Animações geradas para todo pet: `idle`, `falando`, `alerta`, `feliz`,
 `pensando`, `curioso`, `dormindo` (deitado) e `carinho` (abaixa a cabeça com
-as orelhas para trás e fica felizinho, esfregando na mão), além das usadas em cenas:
+as orelhas para trás e fica felizinho, esfregando na mão) e `tomando_sol`
+(deitado, tranquilo olhando para cima, depois encara a tela desconfiado), além das usadas em cenas:
 `acordando_esq/dir`, `andando`, `lambendo_esq/dir` (em pé nas patas de trás) e
 `deitado_feliz`. O JSON também traz **pontos de referência** de cada animação
 (boca, cabeça, orelhas) para coreografar cenas entre pets. A personalidade do `pet.toml` muda o ritmo e

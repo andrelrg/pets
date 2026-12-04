@@ -167,6 +167,30 @@ def carinho(pet: Pet) -> list[Pose]:
     return seq
 
 
+def tomando_sol(pet: Pet) -> list[Pose]:
+    """Deitado tomando sol de manhã: tranquilo, olhando para cima com os olhos meio
+    fechados, e depois encara a tela, bravo e desconfiado, por ter sido interrompido.
+
+    Uns 10 s em poses longas: também precisa ser legível trocando um quadro por
+    segundo (mostrador da pulseira).
+    """
+    orelha = "alerta" if pet.config["aparencia"].get("orelhas") == "semi_caidas" else "baixa"
+    a = {"orelha_esq": "baixa", "orelha_dir": "baixa", "rabo": None, "postura": "deitado"}
+    return [
+        # Tranquilo, de cara para o sol.
+        Pose(olhos="meio", olhar=(0, -1), dy_cabeca=0, duracao=1000, **a),
+        Pose(olhos="meio", olhar=(0, -1), dy_cabeca=1, duracao=1000, **a),
+        Pose(olhos="fechado", dy_cabeca=1, duracao=1000, **a),
+        Pose(olhos="fechado", dy_cabeca=0, duracao=1000, **a),
+        Pose(olhos="meio", olhar=(1, -1), dy_cabeca=0, duracao=1000, **a),
+        # Percebe que está sendo olhado: encara a tela.
+        Pose(olhos="aberto", duracao=800, **{**a, "orelha_dir": orelha}),
+        Pose(olhos="desconfiado", duracao=1300, **{**a, "orelha_dir": orelha}),
+        Pose(olhos="desconfiado", dx_cabeca=1, duracao=1300, **{**a, "orelha_dir": orelha}),
+        Pose(olhos="desconfiado", olhar=(1, 0), dx_cabeca=1, duracao=1300, **{**a, "orelha_dir": orelha}),
+    ]
+
+
 def pensando(pet: Pet) -> list[Pose]:
     """Olhando para cima com "..." — usado enquanto há tarefa em andamento."""
     p = pet.personalidade
@@ -354,6 +378,7 @@ def animacoes_do_pet(pet: Pet) -> dict[str, list[Pose]]:
                 todas[f"extra_{extra['id']}{sufixo}"] = poses
     # Por último, para não mudar a posição dos quadros que já existiam na spritesheet.
     todas["carinho"] = carinho(pet)
+    todas["tomando_sol"] = tomando_sol(pet)
     return todas
 
 
